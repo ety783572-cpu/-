@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>黑客代码雨展示</title>
+    <style>
+        /* 基础样式：全屏、黑色背景、隐藏滚动条 */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: black;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        /* 可选：在页面中央添加一个浮动标题 */
+        #ui-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #0F0;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 2rem;
+            pointer-events: none; /* 让鼠标点击能穿透文字 */
+            text-shadow: 0 0 10px #0F0;
+            letter-spacing: 5px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-overlay">SYSTEM SECURE</div>
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // 使画布充满全屏
+        canvas.height = window.innerHeight;
+        canvas.width = window.innerWidth;
+
+        // 定义要落下的文字：包含片假名、拉丁字母和数字
+        const letters = "日ሀナモ二ヌネノハバパヒビピフブプヘベペホボポマミムメモヤユヨラリルレロワンABCDEFGHIJKLMOPQRSTUVWXYZ0123456789";
+        const alphabet = letters.split("");
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize; // 计算屏幕能容纳多少列
+
+        // 记录每一列当前的下落位置
+        const drops = [];
+        for (let x = 0; x < columns; x++) {
+            drops[x] = 1; 
+        }
+
+        function draw() {
+            // 核心技巧：每一帧都涂上一层半透明的黑色，产生“拖尾”效果
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 设置文字样式
+            ctx.fillStyle = "#0F0"; // 经典黑客绿
+            ctx.font = fontSize + "px arial";
+
+            // 循环绘制每一列的字符
+            for (let i = 0; i < drops.length; i++) {
+                // 随机选取一个字符
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                
+                // 绘制字符 (x坐标为 i*fontSize, y坐标为 drops[i]*fontSize)
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                // 当字符落到屏幕底端，或者随机概率触发，重置到顶部
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+
+                // 增加下落位置
+                drops[i]++;
+            }
+        }
+
+        // 窗口大小改变时重新调整画布
+        window.addEventListener('resize', () => {
+            canvas.height = window.innerHeight;
+            canvas.width = window.innerWidth;
+        });
+
+        // 以每秒约 30 帧的速度运行
+        setInterval(draw, 33);
+    </script>
+</body>
+</html>
